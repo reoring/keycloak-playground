@@ -227,3 +227,7 @@ npm run check   # 型チェック
 - **ポートが使われている**: 8080 / 3000 を使っている他のプロセスを止める (compose はどちらも 127.0.0.1 だけで待ち受けます)
 - **Docker Hub からの pull が失敗する**: `docker pull public.ecr.aws/docker/library/node:24-alpine && docker tag public.ecr.aws/docker/library/node:24-alpine node:24-alpine` で手元にタグを作ってから `docker compose build`
 - **画面の操作でつまずいたとき**: 上の「よくあるつまずき」を参照
+
+## ライセンス
+
+[MIT](LICENSE)

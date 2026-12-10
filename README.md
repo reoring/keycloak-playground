@@ -227,3 +227,7 @@ In development mode Keycloak (in its container) cannot reach the playground, so 
 - **A port is in use**: stop whatever is using 8080 / 3000 (compose listens on 127.0.0.1 for both)
 - **Pulling from Docker Hub fails**: `docker pull public.ecr.aws/docker/library/node:24-alpine && docker tag public.ecr.aws/docker/library/node:24-alpine node:24-alpine`, then `docker compose build`
 - **Stuck in the UI**: see "Common pitfalls" above
+
+## License
+
+[MIT](LICENSE)
