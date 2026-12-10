@@ -1,0 +1,412 @@
+{
+  "realm": "playground",
+  "displayName": "Keycloak Playground",
+  "enabled": true,
+  "sslRequired": "external",
+  "loginWithEmailAllowed": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ja", "en"],
+  "defaultLocale": "ja",
+  "localizationTexts": {
+    "en": { "loginAccountTitle": "Sign in — demo users: alice / alice, bob / bob, carol / carol" },
+    "ja": { "loginAccountTitle": "サインイン (デモユーザー: alice / alice、bob / bob、carol / carol)" }
+  },
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "enabledEventTypes": [
+    "LOGIN", "LOGIN_ERROR", "LOGOUT", "LOGOUT_ERROR",
+    "CODE_TO_TOKEN", "CODE_TO_TOKEN_ERROR",
+    "CLIENT_LOGIN", "CLIENT_LOGIN_ERROR",
+    "REFRESH_TOKEN", "REFRESH_TOKEN_ERROR",
+    "INTROSPECT_TOKEN", "INTROSPECT_TOKEN_ERROR",
+    "USER_INFO_REQUEST", "USER_INFO_REQUEST_ERROR",
+    "TOKEN_EXCHANGE", "TOKEN_EXCHANGE_ERROR",
+    "REVOKE_GRANT", "REVOKE_GRANT_ERROR",
+    "GRANT_CONSENT", "GRANT_CONSENT_ERROR", "UPDATE_CONSENT", "UPDATE_CONSENT_ERROR",
+    "OAUTH2_DEVICE_AUTH", "OAUTH2_DEVICE_AUTH_ERROR",
+    "OAUTH2_DEVICE_VERIFY_USER_CODE", "OAUTH2_DEVICE_VERIFY_USER_CODE_ERROR",
+    "OAUTH2_DEVICE_CODE_TO_TOKEN", "OAUTH2_DEVICE_CODE_TO_TOKEN_ERROR",
+    "PUSHED_AUTHORIZATION_REQUEST", "PUSHED_AUTHORIZATION_REQUEST_ERROR",
+    "RESTART_AUTHENTICATION", "RESTART_AUTHENTICATION_ERROR",
+    "USER_SESSION_DELETED", "UPDATE_PROFILE", "UPDATE_PASSWORD"
+  ],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "attributes": {
+    "CreateDefaultClientScopes": "true"
+  },
+  "roles": {
+    "realm": [
+      { "name": "staff", "description": "社員" },
+      { "name": "manager", "description": "マネージャー" }
+    ],
+    "client": {
+      "orders-api": [
+        { "name": "order.read", "description": "注文の参照" },
+        { "name": "order.write", "description": "注文の作成" }
+      ],
+      "inventory-api": [
+        { "name": "stock.read", "description": "在庫の参照" },
+        { "name": "stock.write", "description": "在庫の更新" }
+      ],
+      "billing-api": [
+        { "name": "invoice.read", "description": "請求書の参照" }
+      ]
+    }
+  },
+  "groups": [
+    { "name": "sales" },
+    { "name": "warehouse" }
+  ],
+  "clientScopes": [
+    {
+      "name": "orders",
+      "description": "orders-api を呼ぶためのスコープ。aud に orders-api を追加し、orders-api のクライアントロールをトークンに含める",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true",
+        "consent.screen.text": "注文の参照・作成"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience orders-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "orders-api",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "inventory",
+      "description": "inventory-api を呼ぶためのスコープ。aud に inventory-api を追加し、inventory-api のクライアントロールをトークンに含める",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true",
+        "consent.screen.text": "在庫の参照・更新"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience inventory-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "inventory-api",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "groups",
+      "description": "所属グループを groups クレームとして出す",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true",
+        "consent.screen.text": "所属グループ"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "claim.name": "groups",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    { "client": "spa", "roles": ["staff", "manager"] },
+    { "client": "web-app", "roles": ["staff", "manager"] },
+    { "client": "agent-chat", "roles": ["staff", "manager"] }
+  ],
+  "clientScopeMappings": {
+    "orders-api": [
+      { "clientScope": "orders", "roles": ["order.read", "order.write"] }
+    ],
+    "inventory-api": [
+      { "clientScope": "inventory", "roles": ["stock.read", "stock.write"] }
+    ],
+    "realm-management": [
+      { "client": "playground-backend", "roles": ["realm-admin"] }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "spa",
+      "name": "SPA (public client)",
+      "description": "ブラウザで動くSPAを想定した public クライアント。認可コードフロー + PKCE (S256 必須)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": ["http://localhost:3000/callback"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "defaultClientScopes": ["basic", "acr", "web-origins", "profile", "email", "roles"],
+      "optionalClientScopes": ["offline_access", "orders", "groups", "address", "phone"]
+    },
+    {
+      "clientId": "web-app",
+      "name": "Web App (confidential client)",
+      "description": "サーバーサイドWebアプリを想定した confidential クライアント。client_secret で認証する。パスワードグラント(非推奨)も比較用に有効",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "web-app-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": false,
+      "redirectUris": ["http://localhost:3000/callback"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:3000/*",
+        "backchannel.logout.url": "http://playground:3000/backchannel-logout",
+        "backchannel.logout.session.required": "true"
+      },
+      "defaultClientScopes": ["basic", "acr", "web-origins", "profile", "email", "roles"],
+      "optionalClientScopes": ["offline_access", "orders", "groups", "address", "phone"]
+    },
+    {
+      "clientId": "cli",
+      "name": "CLI (device flow)",
+      "description": "ブラウザを持たないCLI/TVアプリを想定した public クライアント。デバイス認可グラント",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "attributes": {
+        "oauth2.device.authorization.grant.enabled": "true"
+      },
+      "defaultClientScopes": ["basic", "acr", "profile", "email", "roles"],
+      "optionalClientScopes": ["offline_access", "orders", "groups"]
+    },
+    {
+      "clientId": "batch-service",
+      "name": "Batch Service (client credentials)",
+      "description": "ユーザーが介在しないバッチ処理を想定。クライアントクレデンシャルグラントでサービスアカウントとしてトークンを取得する",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "batch-service-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "acr", "profile", "roles", "service_account", "inventory"]
+    },
+    {
+      "clientId": "orders-api",
+      "name": "Orders API (resource server / token exchange requester)",
+      "description": "注文API。SPAから受け取ったユーザーのトークンを検証し、在庫APIを呼ぶためにトークン交換する",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "orders-api-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "attributes": {
+        "standard.token.exchange.enabled": "true",
+        "standard.token.exchange.enableRefreshRequestedTokenType": "SAME_SESSION"
+      },
+      "defaultClientScopes": ["basic", "acr", "roles"],
+      "optionalClientScopes": ["inventory", "profile", "email", "offline_access"]
+    },
+    {
+      "clientId": "inventory-api",
+      "name": "Inventory API (resource server)",
+      "description": "在庫API。orders-api から交換後のトークンで呼ばれる下流サービス",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "inventory-api-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false
+    },
+    {
+      "clientId": "billing-api",
+      "name": "Billing API (resource server)",
+      "description": "請求API。orders-api にはこのAPI向けのスコープを与えていないので、トークン交換で audience に指定すると拒否される",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "billing-api-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false
+    },
+    {
+      "clientId": "agent-chat",
+      "name": "Agent Chat (delegation subject client)",
+      "description": "ユーザーがAIエージェントに代理を依頼する画面を想定した public クライアント。委任スコープ用に同意(consent)必須",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "consentRequired": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": ["http://localhost:3000/callback"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "defaultClientScopes": ["basic", "acr", "web-origins", "profile", "roles"],
+      "optionalClientScopes": ["email", "groups", "delegation:client"]
+    },
+    {
+      "clientId": "ai-agent",
+      "name": "AI Agent (delegation actor)",
+      "description": "ユーザーの代理として在庫APIを呼ぶAIエージェント。サービスアカウント + 標準トークン交換が有効",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "ai-agent-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "attributes": {
+        "standard.token.exchange.enabled": "true"
+      },
+      "defaultClientScopes": ["basic", "acr", "profile", "roles", "service_account", "inventory"]
+    },
+    {
+      "clientId": "playground-backend",
+      "name": "Playground backend (admin API)",
+      "description": "Playground UI の裏側。イベントやセッションを Admin REST API で読むためのサービスアカウント",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "playground-backend-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "acr", "roles", "service_account", "kc-admin-api"]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@example.com",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Anderson",
+      "credentials": [{ "type": "password", "value": "alice", "temporary": false }],
+      "realmRoles": ["default-roles-playground", "staff"],
+      "clientRoles": {
+        "orders-api": ["order.read"],
+        "inventory-api": ["stock.read"]
+      },
+      "groups": ["/sales"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@example.com",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Brown",
+      "credentials": [{ "type": "password", "value": "bob", "temporary": false }],
+      "realmRoles": ["default-roles-playground", "staff", "manager"],
+      "clientRoles": {
+        "orders-api": ["order.read", "order.write"],
+        "inventory-api": ["stock.read", "stock.write"],
+        "billing-api": ["invoice.read"]
+      },
+      "groups": ["/warehouse"]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "email": "carol@example.com",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Clark",
+      "credentials": [{ "type": "password", "value": "carol", "temporary": false }],
+      "realmRoles": ["default-roles-playground"]
+    },
+    {
+      "username": "service-account-batch-service",
+      "enabled": true,
+      "serviceAccountClientId": "batch-service",
+      "realmRoles": ["default-roles-playground"],
+      "clientRoles": {
+        "inventory-api": ["stock.read"]
+      }
+    },
+    {
+      "username": "service-account-ai-agent",
+      "enabled": true,
+      "serviceAccountClientId": "ai-agent",
+      "realmRoles": ["default-roles-playground"]
+    },
+    {
+      "username": "service-account-playground-backend",
+      "enabled": true,
+      "serviceAccountClientId": "playground-backend",
+      "clientRoles": {
+        "realm-management": ["realm-admin"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+name: keycloak-playground
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    # start-dev: HTTP 可・H2(コンテナ内) で起動する開発モード。
+    # --import-realm: data/import の playground-realm.json を初回起動時に取り込む。
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # ブラウザから見える URL。トークンの iss は常にこの値になる。
+      KC_HOSTNAME: http://localhost:8080
+      # playground コンテナからは http://keycloak:8080 で token/introspect/jwks などを呼ぶ。
+      # バックチャネルの URL をリクエストから決めるので、iss はずれない。
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      # 委任 (RFC 8693 actor_token / act クレーム) のプレビュー機能。
+      # 標準トークン交換 V2 はデフォルトで有効なので指定不要。
+      KC_FEATURES: token-exchange-delegation,parameterized-scopes
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./keycloak/import:/opt/keycloak/data/import:ro
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+
+  playground:
+    build: ./playground
+    environment:
+      PORT: "3000"
+      PLAYGROUND_URL: http://localhost:3000
+      KEYCLOAK_PUBLIC_URL: http://localhost:8080
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      KEYCLOAK_REALM: playground
+      REALM_FILE: /app/realm/playground-realm.json
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    volumes:
+      # 「クライアント」ページの「レルム定義の値に戻す」で読む / read by "Reset to realm file" on the Clients page
+      - ./keycloak/import:/app/realm:ro
