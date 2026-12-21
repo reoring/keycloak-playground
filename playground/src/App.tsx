@@ -4,7 +4,8 @@ import { TracePanel } from './components/TracePanel';
 import { Badge } from './components/ui';
 import { endpoints } from './lib/config';
 import { setLang, t, tr, useLang, type Lang, type Text } from './lib/i18n';
-import { Link, useLocation } from './lib/router';
+import { Link, navigate, useLocation } from './lib/router';
+import { simulated } from './lib/simulation';
 import { useTrace } from './lib/trace';
 import { useWallet } from './lib/wallet';
 import { AuthCode } from './pages/AuthCode';
@@ -128,7 +129,7 @@ export function App() {
   const lang = useLang();
   const { path } = useLocation();
   const Page = ROUTES[path] ?? Home;
-  const [traceOpen, setTraceOpen] = useState(() => localStorage.getItem(TRACE_KEY) !== '0');
+  const [traceOpen, setTraceOpen] = useState(() => simulated && window.innerWidth <= 1100 ? false : localStorage.getItem(TRACE_KEY) !== '0');
   const tokens = useWallet();
   const trace = useTrace();
   const ep = endpoints();
@@ -148,14 +149,22 @@ export function App() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <span>🔑</span> Keycloak Playground
         </Link>
-        <KeycloakStatus />
+        {simulated ? <Badge color="amber">{t('模擬 Keycloak', 'Mock Keycloak')}</Badge> : <KeycloakStatus />}
         <nav className="ml-auto flex items-center gap-4 text-xs">
+          {simulated ? <>
+            <Link to="/oidc/clients" className="hover:text-indigo-300">{t('クライアント設定', 'Client settings')}</Link>
+            <Link to="/inspect/sessions" className="hover:text-indigo-300">{t('セッション', 'Sessions')}</Link>
+            <button type="button" onClick={() => {
+              if (window.confirm(t('このタブの模擬レルムとウォレットを初期化しますか？', 'Reset the simulated realm and wallet in this tab?'))) window.location.reload();
+            }}>{t('初期化', 'Reset')}</button>
+          </> : <>
           <a className="hover:text-indigo-300" href={ep.adminConsole} target="_blank" rel="noreferrer" title={t('admin / admin でログイン', 'Log in as admin / admin')}>
             {t('管理コンソール', 'Admin console')} ↗
           </a>
           <a className="hover:text-indigo-300" href={ep.accountConsole} target="_blank" rel="noreferrer" title={t('alice / alice などでログイン', 'Log in as alice / alice, etc.')}>
             {t('アカウントコンソール', 'Account console')} ↗
           </a>
+          </>}
           <Link to="/inspect/tokens" className="hover:text-indigo-300">
             {t('ウォレット', 'Wallet')} <Badge color="indigo">{tokens.length}</Badge>
           </Link>
@@ -165,6 +174,12 @@ export function App() {
           <LangSwitch lang={lang} />
         </nav>
       </header>
+      {simulated && <select aria-label={t('ページを選択', 'Select a page')} value={path} onChange={(e) => navigate(e.target.value)}
+        className="shrink-0 border-b border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-800 min-[801px]:hidden">
+        {NAV.map(section => <optgroup key={section.title.en} label={tr(section.title)}>
+          {section.items.map(item => <option key={item.to} value={item.to}>{tr(item.label)}</option>)}
+        </optgroup>)}
+      </select>}
       <div className="flex min-h-0 flex-1">
         <aside className="w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-white py-4">
           {NAV.map((section) => (
@@ -182,8 +197,8 @@ export function App() {
             </div>
           ))}
         </aside>
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          <Page key={path} />
+        <main key={path} className="min-w-0 flex-1 overflow-y-auto">
+          <Page />
         </main>
         {traceOpen && <TracePanel onClose={() => toggleTrace(false)} />}
       </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { JwtView } from '../components/JwtView';
 import { Badge, Button, Callout, Card, Field, inputClass, Page, Section } from '../components/ui';
 import { endpoints } from '../lib/config';
+import { simulated } from '../lib/simulation';
 import { responseJson, send } from '../lib/http';
 import { t, tr, type Text } from '../lib/i18n';
 import { isJwks, keySize, rsaExponent, type Jwk, type Jwks } from '../lib/jws';
@@ -242,7 +243,7 @@ export function JwtTool() {
             )}
           </p>
           <p>
-            {t(
+            {simulated ? t('JWKS の取得も検証もこのタブ内で完結します。実際のトークンは貼り付けないでください。', 'JWKS retrieval and verification stay in this tab. Do not paste real tokens.') : t(
               'デコードと検証はすべてブラウザの中で行います。外に送るのは「Keycloak の JWKS を取得」したときの GET だけです。',
               'Decoding and verification happen entirely in your browser. The only request sent anywhere is the GET when you fetch Keycloak’s JWKS.',
             )}

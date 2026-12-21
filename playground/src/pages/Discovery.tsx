@@ -6,6 +6,7 @@ import { config, endpoints } from '../lib/config';
 import type { RequestSpec } from '../lib/http';
 import { decodeJwt } from '../lib/jwt';
 import { Link } from '../lib/router';
+import { simulated } from '../lib/simulation';
 import { t, tr, type Text } from '../lib/i18n';
 import { KIND_LABEL, useWallet, type WalletToken } from '../lib/wallet';
 
@@ -13,8 +14,8 @@ const FIELDS: Array<[string, { ja: ReactNode; en: ReactNode }]> = [
   [
     'issuer',
     {
-      ja: <>トークンの <code>iss</code> と完全一致しなければならない値。KC_HOSTNAME (<code>http://localhost:8080</code>) + <code>/realms/playground</code></>,
-      en: <>Must exactly match the token's <code>iss</code>. KC_HOSTNAME (<code>http://localhost:8080</code>) + <code>/realms/playground</code></>,
+      ja: <>トークンの <code>iss</code> と完全一致しなければならない値。発行元の URL + <code>/realms/playground</code></>,
+      en: <>Must exactly match the token's <code>iss</code>. Issuer base URL + <code>/realms/playground</code></>,
     },
   ],
   ['authorization_endpoint', { ja: 'ブラウザを送る先 (認可リクエスト)。ログイン画面・同意画面はここから出る', en: "Where the browser is sent (authorization request). The login and consent screens are served from here" }],
@@ -82,6 +83,10 @@ export function Discovery() {
     <Page
       title="Discovery / JWKS"
       lead={
+        simulated ? t(
+          '模擬レルムのエンドポイント一覧と、このタブで生成した署名検証用の公開鍵を取得します。再読み込みで鍵も変わります。HS512 の秘密鍵は JWKS に含まれません。',
+          'Inspect the simulated endpoints and the public verification key generated in this tab. Reloading rotates the key. The HS512 secret is not published in the JWKS.',
+        ) :
         t(
         <>
           <p>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Callout, Page } from '../components/ui';
 import { t } from '../lib/i18n';
-import { Link } from '../lib/router';
+import { Link, redirectLocation } from '../lib/router';
 import { addTrace } from '../lib/trace';
 
 /** post_logout_redirect_uri。RP-Initiated Logout のあと Keycloak から戻ってくる */
 export function LoggedOut() {
-  const [state] = useState(() => new URLSearchParams(window.location.search).get('state'));
+  const [location] = useState(redirectLocation);
+  const state = location.searchParams.get('state');
 
   useEffect(() => {
     void addTrace({
@@ -14,7 +15,7 @@ export function LoggedOut() {
       to: 'browser',
       kind: 'redirect',
       label: t('ログアウト完了 (post_logout_redirect_uri に戻った)', 'Logout complete (back at post_logout_redirect_uri)'),
-      request: { method: 'GET', url: window.location.href, headers: {} },
+      request: { method: 'GET', url: location.href, headers: {} },
     });
   }, []);
 

@@ -3,6 +3,7 @@ import { HttpExchange } from '../components/HttpExchange';
 import { TokenSummary } from '../components/TokenPicker';
 import { Badge, Button, Callout, Chips, CopyButton, ExternalLink, Field, Page, StatusBadge, Step, useNow } from '../components/ui';
 import { endpoints } from '../lib/config';
+import { simulated, simulator } from '../lib/simulation';
 import { clientAuthRows, responseJson, send, type RequestSpec } from '../lib/http';
 import { fmtDuration } from '../lib/jwt';
 import { t, tr, type Text } from '../lib/i18n';
@@ -288,11 +289,17 @@ export function Device() {
           </div>
           {dev.verification_uri_complete && (
             <div className="text-sm">
+              {simulated ? <div className="flex flex-wrap gap-2">
+                <Button onClick={() => void simulator.interact(dev.verification_uri_complete!)}>{t('承認画面を開く（コード入力済み）', 'Open approval (code prefilled)')}</Button>
+                <Button variant="secondary" onClick={() => void simulator.interact(dev.verification_uri)}>{t('コードを手入力', 'Enter code manually')}</Button>
+              </div> :
               <ExternalLink href={dev.verification_uri_complete}>
                 {t('別タブで verification_uri_complete を開く (コード入力済み)', 'Open verification_uri_complete in a new tab (code prefilled)')}
               </ExternalLink>
+              }
             </div>
           )}
+          {simulated ? <Callout kind="info">{t('このタブ内で別端末の承認画面を開きます。承認または拒否すると次のポーリングに反映されます。', 'This tab simulates the other device. Approve or deny the request and watch the next poll.')}</Callout> :
           <Callout kind="info" title={t('別タブでやること', 'What to do in the other tab')}>
             <ol className="list-decimal pl-5">
               <li>
@@ -321,7 +328,7 @@ export function Device() {
                 'Real devices often show verification_uri_complete as a QR code for the user to scan with a phone.',
               )}
             </p>
-          </Callout>
+          </Callout>}
         </Step>
       )}
 
@@ -440,7 +447,7 @@ export function Device() {
                 )}
               </li>
               <li>
-                {t('別タブの同意画面で「いいえ」を押す → 次のポーリングで access_denied になり終了', 'Click No on the consent screen in the other tab → the next poll gets access_denied and ends')}
+                {t('同意画面で拒否する → 次のポーリングで access_denied になり終了', 'Deny consent → the next poll gets access_denied and ends')}
               </li>
               <li>{t('何もせず expires_in (600 秒) 待つ → expired_token', 'Do nothing and wait expires_in (600 s) → expired_token')}</li>
             </ul>

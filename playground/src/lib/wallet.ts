@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { tr, type Text } from './i18n';
 import { decodeJwt } from './jwt';
+import { simulated } from './simulation';
 
 export type TokenKind = 'access_token' | 'id_token' | 'refresh_token' | 'logout_token' | 'opaque';
 
@@ -56,17 +57,17 @@ function load(): WalletToken[] {
   }
 }
 
-let tokens: WalletToken[] = load();
+let tokens: WalletToken[] = simulated ? [] : load();
 const listeners = new Set<() => void>();
 
 function commit(next: WalletToken[]) {
   tokens = next.slice(-MAX_TOKENS);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tokens));
+  if (!simulated) localStorage.setItem(STORAGE_KEY, JSON.stringify(tokens));
   listeners.forEach((l) => l());
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY) {
+  if (!simulated && e.key === STORAGE_KEY) {
     tokens = load();
     listeners.forEach((l) => l());
   }

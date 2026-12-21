@@ -4,6 +4,7 @@ import { TokenSummary } from '../components/TokenPicker';
 import { Badge, Button, Callout, Card, CopyButton, Expectation, ExternalLink, inputClass, Page, Section, StatusBadge } from '../components/ui';
 import { adminApi } from '../lib/admin';
 import { adminConsoleUrl, endpoints } from '../lib/config';
+import { simulated } from '../lib/simulation';
 import { clientAuthRows, responseJson, type RequestSpec } from '../lib/http';
 import { t, tr, type Text } from '../lib/i18n';
 import { decodeJwt } from '../lib/jwt';
@@ -468,7 +469,7 @@ const EXPERIMENTS: Experiment[] = [
       browserAuthSpec(t('認可リクエスト (spa、未登録の redirect_uri)', 'Authorization request (spa, unregistered redirect_uri)'), [
         ['client_id', 'spa'],
         ['response_type', 'code'],
-        ['redirect_uri', 'http://evil.example/cb', t('spa に登録されているのは http://localhost:3000/callback だけ', 'Only http://localhost:3000/callback is registered for spa')],
+        ['redirect_uri', 'http://evil.example/cb', t(`spa に登録されているのは ${endpoints().callback} だけ`, `Only ${endpoints().callback} is registered for spa`)],
         ['scope', 'openid'],
         ['state', 'demo-state'],
         ['code_challenge', CODE_CHALLENGE],
@@ -943,7 +944,10 @@ export function Clients() {
 
       <Section title={t('挙動を確かめる', 'Check the behavior')}>
         <p className="text-xs text-slate-600">
-          {t(
+          {simulated ? t(
+            '実験を選ぶと模擬リクエストを編集できます。リダイレクト先には移動せず、302 と Location またはエラーの内容を表示します。',
+            'Choose an experiment to edit its simulated request. Redirects are not followed: inspect the 302 and Location or the error response.',
+          ) : t(
             '実験を選ぶと、そのリクエストが下に用意されます。送信は本物の Keycloak に届きます。認可エンドポイントへの GET はブラウザの代わりに playground サーバーが送り、リダイレクトは追いかけないので、302 と Location ヘッダー、または Keycloak のエラー画面 (HTML) がそのまま見えます。',
             "Choosing an experiment prepares its request below. Requests go to the real Keycloak. GETs to the authorization endpoint are sent by the playground server on behalf of the browser and redirects are not followed, so you see the 302 and its Location header, or Keycloak's error page (HTML), as-is.",
           )}

@@ -2,9 +2,11 @@
 
 [English](README.md) | 日本語
 
-[ブラウザで DPoP を試す](https://reoring.github.io/keycloak-playground/) ・ [ローカル実行版をダウンロード](https://github.com/reoring/keycloak-playground/releases/latest)
+[ブラウザで全機能を試す](https://reoring.github.io/keycloak-playground/) ・ [DPoP 証明の単体実験](https://reoring.github.io/keycloak-playground/?lab=dpop) ・ [ローカル実行版をダウンロード](https://github.com/reoring/keycloak-playground/releases/latest)
 
-オンラインデモは一時鍵とサンプルトークンを使い、ブラウザ内だけで証明を生成・検証します。API への送信はありません。Keycloak に実際に接続するには、配布版を展開し、展開先で以下のコマンドを実行してください。
+オンライン版は全 19 ページを模擬 Keycloak で動かします。[認可コード + PKCE](https://reoring.github.io/keycloak-playground/#/oidc/auth-code) で `alice` を選び、取得したトークンを [API 連鎖](https://reoring.github.io/keycloak-playground/#/sts/chain) で使ってみてください。リクエスト、ログイン、同意、デバイス承認、HTTP トレースはタブ内で完結し、一時鍵でトークンに署名します。再読み込みで模擬レルム、鍵、セッション、ウォレットが初期化されます。
+
+模擬版が再現するのは、この教材の実験です。コンソールへのリンクは対応する設定やインスペクターを開きます。実際の認証情報は入力しないでください。実際の Keycloak や管理コンソールで試すには、配布版を展開し、展開先で以下のコマンドを実行してください。
 
 Keycloak 26.8 を docker compose で起動し、OIDC / OAuth 2.0 / トークン交換 (STS, RFC 8693) のリクエストを実際に送りながら挙動を確かめるための環境です。
 
@@ -231,6 +233,7 @@ cd playground
 npm install
 npm run dev     # Vite (:3000) + playground サーバー (:3001, ファイル変更で再起動)
 npm run check   # 型チェック
+npm run build:pages  # dist-pages/ に模擬版を出力。HTTPS または localhost で配信
 ```
 
 開発モードでは Keycloak (コンテナ) から playground に届かないため、バックチャネルログアウトの受信だけは compose で起動したときしか見えません。

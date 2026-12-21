@@ -1,5 +1,6 @@
 import { langHeader, t } from './i18n';
 import { CLIENTS } from './realm';
+import { simulated, simulator } from './simulation';
 import type { TraceEntry } from './trace';
 
 /** 編集できるパラメータ / ヘッダーの 1 行 */
@@ -50,6 +51,7 @@ export function buildRequest(spec: RequestSpec): BuiltRequest {
 /** playground サーバー経由で Keycloak / mock API に送る。結果はトレースにも残る */
 export async function send(spec: RequestSpec, runId?: string): Promise<TraceEntry> {
   const built = buildRequest(spec);
+  if (simulated) return simulator.send({ ...built, from: spec.from, to: spec.to, label: spec.label, runId });
   const res = await fetch('/api/send', {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...langHeader() },

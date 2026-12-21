@@ -3,6 +3,7 @@ import { JwtView } from '../components/JwtView';
 import { Badge, Button, Callout, CopyButton, inputClass, Page, Section, useNow, type BadgeColor } from '../components/ui';
 import { decodeJwt, expiryText, looksLikeJwt } from '../lib/jwt';
 import { Link } from '../lib/router';
+import { simulated } from '../lib/simulation';
 import { getLang, t, tr } from '../lib/i18n';
 import { KIND_LABEL, kindOf, tokenLabel, useWallet, VIA_LABEL, wallet, type TokenKind, type WalletToken } from '../lib/wallet';
 
@@ -160,7 +161,7 @@ export function Tokens() {
             各ページで取得したトークンはここにたまります。1 回のトークンレスポンスで返ったトークン (アクセス / ID / リフレッシュ) は 1 つのグループにまとめ、リフレッシュやトークン交換で得たトークンには「どのトークンから作ったか」を表示します。
           </p>
           <p>
-            ウォレットは<strong>このブラウザの localStorage</strong> (<code>kc-playground.wallet.v1</code>) にだけ保存され、playground サーバーや Keycloak には送られません。別のブラウザやシークレットウィンドウからは見えません。最大 80 件で、古いものから消えます。
+            {simulated ? '模擬ウォレットはこのタブ内のメモリに最大 80 件を保持します。再読み込みで空になります。' : <>ウォレットは<strong>このブラウザの localStorage</strong> (<code>kc-playground.wallet.v1</code>) にだけ保存され、playground サーバーや Keycloak には送られません。別のブラウザやシークレットウィンドウからは見えません。最大 80 件で、古いものから消えます。</>}
           </p>
         </>,
         <>
@@ -168,7 +169,7 @@ export function Tokens() {
             Tokens obtained on each page accumulate here. Tokens returned in one token response (access / ID / refresh) are grouped together, and tokens obtained by refresh or token exchange show which token they were made from.
           </p>
           <p>
-            The wallet is stored only in <strong>this browser's localStorage</strong> (<code>kc-playground.wallet.v1</code>) and is never sent to the playground server or Keycloak. It is not visible from other browsers or private windows. It holds up to 80 entries; the oldest are removed first.
+            {simulated ? 'The simulated wallet holds up to 80 entries in memory in this tab. Reloading clears it.' : <>The wallet is stored only in <strong>this browser's localStorage</strong> (<code>kc-playground.wallet.v1</code>) and is never sent to the playground server or Keycloak. It is not visible from other browsers or private windows. It holds up to 80 entries; the oldest are removed first.</>}
           </p>
         </>,
         )

@@ -78,7 +78,7 @@ function Demo({ lab, initial }: { lab: Lab; initial: Result }) {
     <>
       <header>
         <nav>
-          <a className="brand" href={repo}>
+          <a className="brand" href="./">
             <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
               <rect width="32" height="32" rx="9" fill="currentColor" />
               <path fill="none" stroke="white" strokeWidth="2.3" strokeLinecap="round" d="M7 24l10-10M10 21l3 3M25 10a5 5 0 1 1-10 0 5 5 0 1 1 10 0" />
@@ -209,6 +209,7 @@ function Demo({ lab, initial }: { lab: Lab; initial: Result }) {
                 'This demo uses a sample token and sends no API requests. Run the Docker edition for login, issuance and refresh.',
               )}
             </p>
+            <a href="./#/oauth/dpop">{t('模擬 Keycloak で DPoP を試す', 'DPoP with mock Keycloak')}</a> ·{' '}
             <a href="https://www.issoh.co.jp/tech/details/21131/">{t('一創の解説記事', 'ISSOH guide (Japanese)')}</a> ·{' '}
             <a href="https://www.rfc-editor.org/rfc/rfc9449.html">RFC 9449</a> · <a href={repo}>GitHub</a>
           </div>

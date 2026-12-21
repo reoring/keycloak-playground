@@ -1,3 +1,5 @@
+import { simulated } from './simulation';
+
 export type AppConfig = {
   keycloakUrl: string;
   keycloakBackchannel: string;
@@ -7,7 +9,15 @@ export type AppConfig = {
 };
 
 /** /api/config の値。描画前に loadConfig() で埋める */
-export const config: AppConfig = { keycloakUrl: '', keycloakBackchannel: '', realm: '', issuer: '', playgroundUrl: '' };
+export const config: AppConfig = simulated
+  ? {
+      keycloakUrl: 'https://keycloak.example',
+      keycloakBackchannel: 'https://keycloak.example',
+      realm: 'playground',
+      issuer: 'https://keycloak.example/realms/playground',
+      playgroundUrl: 'https://playground.example',
+    }
+  : { keycloakUrl: '', keycloakBackchannel: '', realm: '', issuer: '', playgroundUrl: '' };
 
 export async function loadConfig(): Promise<void> {
   const res = await fetch('/api/config');

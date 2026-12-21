@@ -2,9 +2,11 @@
 
 English | [日本語](README.ja.md)
 
-[Try DPoP in your browser](https://reoring.github.io/keycloak-playground/) · [Download the local playground](https://github.com/reoring/keycloak-playground/releases/latest)
+[Open the full browser simulator](https://reoring.github.io/keycloak-playground/) · [Standalone DPoP lab](https://reoring.github.io/keycloak-playground/?lab=dpop) · [Download the local playground](https://github.com/reoring/keycloak-playground/releases/latest)
 
-The online demo signs and verifies proofs in your browser using a disposable key and a sample token. It sends no API requests. For real Keycloak flows, extract the release archive and run the command below from the extracted directory.
+The online edition runs all 19 playground pages with a simulated Keycloak. Start with [Authorization code + PKCE](https://reoring.github.io/keycloak-playground/#/oidc/auth-code), choose `alice`, then use the wallet in [the API chain](https://reoring.github.io/keycloak-playground/#/sts/chain). Requests, login, consent, device approval and the HTTP trace stay inside this tab. Tokens are signed with temporary keys. Reload to reset the mock realm, keys, sessions and wallet.
+
+The simulator models the included exercises, not a complete Keycloak distribution. Console links lead to the corresponding settings and inspectors. Use demo data only. To compare with the real server and its consoles, extract the release archive and run the command below.
 
 A docker compose environment for learning how Keycloak 26.8 behaves by sending real OIDC / OAuth 2.0 / token exchange (STS, RFC 8693) requests.
 
@@ -231,6 +233,7 @@ cd playground
 npm install
 npm run dev     # Vite (:3000) + playground server (:3001, restarts on file changes)
 npm run check   # type check
+npm run build:pages  # static simulator in dist-pages/; serve over HTTPS or localhost
 ```
 
 In development mode Keycloak (in its container) cannot reach the playground, so receiving back-channel logout only works when started with compose.

@@ -5,8 +5,8 @@ on:
     paths:
       - .github/workflows/pages.yml
       - playground/pages/**
-      - playground/src/pages-demo/**
-      - playground/src/lib/**
+      - playground/src/**
+      - keycloak/import/playground-realm.json
       - playground/package*.json
       - playground/vite.config.ts
   workflow_dispatch:

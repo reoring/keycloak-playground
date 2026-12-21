@@ -3,7 +3,7 @@ import { JsonView } from '../components/JsonView';
 import { Callout, Page } from '../components/ui';
 import { t } from '../lib/i18n';
 import { saveResult, takePending } from '../lib/oauth';
-import { navigate } from '../lib/router';
+import { navigate, redirectLocation } from '../lib/router';
 import { addTrace } from '../lib/trace';
 
 /** redirect_uri。認可レスポンスを受け取り、認可リクエストを始めた画面へ戻す */
@@ -11,8 +11,9 @@ export function Callback() {
   const [problem, setProblem] = useState<Record<string, string> | null>(null);
 
   useEffect(() => {
-    const url = window.location.href;
-    const params = Object.fromEntries(new URLSearchParams(window.location.search));
+    const location = redirectLocation();
+    const url = location.href;
+    const params = Object.fromEntries(location.searchParams);
     const pending = params.state ? takePending(params.state) : null;
     void addTrace({
       from: 'keycloak',

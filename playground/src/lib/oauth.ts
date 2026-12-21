@@ -3,6 +3,7 @@ import { getLang, t } from './i18n';
 import { clientAuthRows, type ClientAuthMethod, type RequestSpec, type Row } from './http';
 import { randomString, s256 } from './pkce';
 import { GRANT } from './realm';
+import { simulated, simulator } from './simulation';
 import { addTrace } from './trace';
 
 /** 認可リクエストを送ってから /callback に戻ってくるまでの間、sessionStorage に置いておく情報 */
@@ -139,7 +140,8 @@ export async function redirectToKeycloak(pending: PendingAuth, url: string, labe
     label: `${label} ${t('(ブラウザを Keycloak の認可エンドポイントへ移動)', '(browser navigates to the Keycloak authorization endpoint)')}`,
     request: { method: 'GET', url, headers: {} },
   });
-  window.location.assign(url);
+  if (simulated) await simulator.interact(url);
+  else window.location.assign(url);
 }
 
 /** 認可コード → トークンのリクエスト */

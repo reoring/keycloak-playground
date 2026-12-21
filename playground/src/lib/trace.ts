@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { langHeader } from './i18n';
+import { simulated } from './simulation';
 
 // server/trace.ts と同じ形
 export type TraceRequest = {
@@ -47,7 +48,7 @@ function merge(incoming: TraceEntry[]) {
 }
 
 function start() {
-  if (started) return;
+  if (simulated || started) return;
   started = true;
   const es = new EventSource('/api/trace/stream');
   es.addEventListener('entry', (ev) => merge([JSON.parse((ev as MessageEvent<string>).data) as TraceEntry]));
@@ -73,6 +74,15 @@ export function useTrace(): TraceEntry[] {
 
 /** ブラウザ側で起きたこと (リダイレクトなど) をトレースに記録する */
 export async function addTrace(entry: Partial<TraceEntry> & { label: string }): Promise<TraceEntry> {
+  if (simulated) {
+    const saved: TraceEntry = {
+      from: 'browser', to: 'keycloak', kind: 'note', ts: performance.timeOrigin + performance.now(),
+      ...entry, id: crypto.randomUUID(),
+    };
+    if (entries.length >= 500) entries = entries.slice(1);
+    merge([saved]);
+    return saved;
+  }
   const res = await fetch('/api/trace', {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...langHeader() },
@@ -84,6 +94,11 @@ export async function addTrace(entry: Partial<TraceEntry> & { label: string }): 
 }
 
 export async function clearTrace() {
+  if (simulated) {
+    entries = [];
+    emit();
+    return;
+  }
   await fetch('/api/trace', { method: 'DELETE' });
 }
 

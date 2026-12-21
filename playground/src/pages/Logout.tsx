@@ -10,6 +10,7 @@ import type { Row } from '../lib/http';
 import { audOf, decodeJwt, fmtEpoch } from '../lib/jwt';
 import { t } from '../lib/i18n';
 import { Link } from '../lib/router';
+import { simulated, simulator } from '../lib/simulation';
 import { addTrace, useTrace } from '../lib/trace';
 import { wallet } from '../lib/wallet';
 
@@ -89,7 +90,8 @@ export function Logout() {
       label: t('RP-Initiated Logout (ブラウザを end_session エンドポイントへ)', 'RP-Initiated Logout (browser to the end_session endpoint)'),
       request: { method: 'GET', url, headers: {} },
     });
-    window.location.assign(url);
+    if (simulated) await simulator.interact(url);
+    else window.location.assign(url);
   }
 
   return (
@@ -348,7 +350,7 @@ function BackchannelSection() {
               )}
             </li>
             <li>
-              {t(
+              {simulated ? t('模擬版では web-app への通知もこのタブ内で処理します。', 'The simulator processes the web-app notification inside this tab.') : t(
                 <>
                   Keycloak (コンテナ) から <code>playground</code> というホスト名で届くため、playground を <strong>docker compose で動かしているときだけ</strong>
                   受信できる

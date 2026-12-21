@@ -1,4 +1,6 @@
 import { Badge, Callout, Card, CopyButton, ExternalLink, Page, Section } from '../components/ui';
+import { SimulatorIntro } from '../components/SimulatorIntro';
+import { simulated } from '../lib/simulation';
 import { config, endpoints } from '../lib/config';
 import { t, tr, type Text } from '../lib/i18n';
 import { CLIENTS, USERS } from '../lib/realm';
@@ -168,7 +170,10 @@ export function Home() {
   return (
     <Page
       title="Keycloak Playground"
-      lead={
+      lead={simulated ? t(
+        'ブラウザ内の模擬 Keycloak で OIDC、OAuth 2.0、トークン交換を試せます。トークンにはこのタブの鍵で署名し、リクエストは外部へ送信しません。',
+        'Explore OIDC, OAuth 2.0 and token exchange with a simulated Keycloak in your browser. This tab signs the tokens and handles requests without contacting a server.',
+      ) :
         <>
           <p>
             {t(
@@ -197,7 +202,7 @@ export function Home() {
         </>
       }
     >
-      <ConnectionInfo />
+      {simulated ? <SimulatorIntro /> : <ConnectionInfo />}
 
       <Section title={t('おすすめの順番', 'Suggested order')}>
         <div className="grid gap-3 md:grid-cols-2">
@@ -220,7 +225,7 @@ export function Home() {
             </defs>
             <rect x="20" y="10" width="720" height="44" rx="8" fill="#eef2ff" stroke="#818cf8" />
             <text x="380" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="#3730a3">
-              Keycloak (realm: playground, :8080)
+              {simulated ? 'Mock Keycloak (realm: playground)' : 'Keycloak (realm: playground, :8080)'}
             </text>
 
             {[
@@ -307,7 +312,7 @@ export function Home() {
         </Card>
       </Section>
 
-      <Section title={t('Keycloak 本体も触る', 'Use Keycloak itself too')}>
+      {!simulated && <Section title={t('Keycloak 本体も触る', 'Use Keycloak itself too')}>
         <Callout kind="keycloak">
           <ul>
             <li>
@@ -341,7 +346,7 @@ export function Home() {
             </li>
           </ul>
         </Callout>
-      </Section>
+      </Section>}
     </Page>
   );
 }
