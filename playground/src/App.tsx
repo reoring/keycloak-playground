@@ -15,6 +15,7 @@ import { Clients } from './pages/Clients';
 import { Delegation } from './pages/Delegation';
 import { Device } from './pages/Device';
 import { Discovery } from './pages/Discovery';
+import { DPoP } from './pages/DPoP';
 import { Events } from './pages/Events';
 import { Exchange } from './pages/Exchange';
 import { Home } from './pages/Home';
@@ -37,6 +38,7 @@ const NAV: Array<{ title: Text; items: NavItem[] }> = [
     items: [
       { to: '/oidc/clients', label: { ja: 'クライアント (Client)', en: 'Clients' }, page: Clients },
       { to: '/oidc/auth-code', label: { ja: '認可コードフロー + PKCE', en: 'Authorization code + PKCE' }, page: AuthCode },
+      { to: '/oauth/dpop', label: { ja: 'DPoP (鍵に結び付ける)', en: 'DPoP (key binding)' }, page: DPoP },
       { to: '/oidc/refresh', label: { ja: 'リフレッシュトークン', en: 'Refresh tokens' }, page: Refresh },
       { to: '/oidc/token-tools', label: { ja: 'UserInfo / イントロスペクション / 失効', en: 'UserInfo / introspection / revocation' }, page: TokenTools },
       { to: '/oidc/scopes', label: { ja: 'スコープとクレーム', en: 'Scopes and claims' }, page: Scopes },

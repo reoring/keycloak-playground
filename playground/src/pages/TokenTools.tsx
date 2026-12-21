@@ -24,7 +24,7 @@ function tokenClient(raw: string): string {
 }
 
 function latest(kinds: TokenKind[]): string {
-  return wallet.all().filter((tok) => kinds.includes(tok.kind)).at(-1)?.raw ?? '';
+  return wallet.all().filter((tok) => kinds.includes(tok.kind) && tok.via !== 'DPoP').at(-1)?.raw ?? '';
 }
 
 /** 自分が aud に入っているクライアントを優先して選ぶ (アクセストークンのイントロスペクションの規則) */

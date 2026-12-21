@@ -1,6 +1,6 @@
 import type { IncomingMessage } from 'node:http';
 import { decodeJwt } from 'jose';
-import { oidcPublic, selfInternalUrl } from './config.ts';
+import { config, oidcPublic, selfInternalUrl } from './config.ts';
 import { t } from './i18n.ts';
 import { basicAuth, validateAccessToken, type Check, type ValidationMode, type ValidationResult } from './keycloak.ts';
 import { tracedFetch } from './trace.ts';
@@ -180,10 +180,34 @@ async function ordersCreate(req: IncomingMessage, url: URL, runId: string | unde
   };
 }
 
+/** The orders resource issues its own nonce, independent of Keycloak. */
+async function dpopOrders(req: IncomingMessage, url: URL): Promise<MockResponse> {
+  const v = await validateAccessToken(req.headers.authorization, {
+    audience: 'orders-api',
+    role: 'order.read',
+    mode: 'dpop',
+    request: { method: 'GET', uri: config.playgroundUrl + url.pathname, proof: req.headersDistinct.dpop?.length === 1 ? req.headersDistinct.dpop[0] : undefined },
+  });
+  if (!v.ok) {
+    return {
+      status: v.status,
+      headers: {
+        'www-authenticate': `DPoP realm="orders-api", error="${v.error}", algs="ES256"`,
+        ...(v.nonce ? { 'dpop-nonce': v.nonce } : {}),
+      },
+      body: { error: v.error, error_description: v.errorDescription, checks: v.checks },
+    };
+  }
+  const username = String(v.claims?.preferred_username);
+  return { status: 200, body: { service: 'orders-api', username, orders: ORDERS[username] ?? [], checks: v.checks } };
+}
+
 export async function handleMock(req: IncomingMessage, url: URL): Promise<MockResponse | null> {
   const runId = (req.headers['x-playground-run'] as string | undefined) || undefined;
   const route = `${req.method} ${url.pathname.replace(/\/+$/, '')}`;
   switch (route) {
+    case 'GET /mock/orders-api/dpop':
+      return dpopOrders(req, url);
     case 'GET /mock/orders-api/orders':
       return ordersList(req, url, runId);
     case 'POST /mock/orders-api/orders':

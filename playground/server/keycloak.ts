@@ -1,5 +1,6 @@
 import { compactVerify, createRemoteJWKSet, decodeJwt, decodeProtectedHeader, type JWTPayload } from 'jose';
 import { adminInternal, clientSecrets, issuer, oidcInternal, oidcPublic } from './config.ts';
+import { verifyProof, type ProofRequest } from './dpop.ts';
 import { t } from './i18n.ts';
 import { tracedFetch } from './trace.ts';
 
@@ -117,7 +118,8 @@ export type ValidationMode = 'local' | 'introspect';
 export type ValidationResult = {
   ok: boolean;
   status: number;
-  error?: 'invalid_token' | 'insufficient_scope' | 'invalid_request';
+  error?: 'invalid_token' | 'insufficient_scope' | 'invalid_request' | 'invalid_dpop_proof' | 'use_dpop_nonce';
+  nonce?: string;
   errorDescription?: string;
   checks: Check[];
   claims?: Record<string, unknown>;
@@ -143,15 +145,19 @@ function roleCheck(claims: Record<string, unknown>, client: string, role: string
  */
 export async function validateAccessToken(
   authorization: string | undefined,
-  opts: { audience: 'orders-api' | 'inventory-api'; role: string; mode: ValidationMode; runId?: string },
+  opts: { audience: 'orders-api' | 'inventory-api'; role: string; runId?: string } & (
+    | { mode: ValidationMode }
+    | { mode: 'dpop'; request: ProofRequest }
+  ),
 ): Promise<ValidationResult> {
   const checks: Check[] = [];
-  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+  const scheme = opts.mode === 'dpop' ? 'DPoP' : 'Bearer';
+  const token = authorization?.match(opts.mode === 'dpop' ? /^DPoP\s+(\S+)$/i : /^Bearer\s+(\S+)$/i)?.[1];
   if (!token) {
-    checks.push({ name: t('Authorization ヘッダー', 'Authorization header'), ok: false, detail: t('Bearer トークンがありません', 'No Bearer token') });
-    return { ok: false, status: 401, error: 'invalid_request', errorDescription: 'Bearer token missing', checks };
+    checks.push({ name: t('Authorization ヘッダー', 'Authorization header'), ok: false, detail: t(`${scheme} トークンがありません`, `No ${scheme} token`) });
+    return { ok: false, status: 401, error: 'invalid_request', errorDescription: `${scheme} token missing`, checks };
   }
-  checks.push({ name: t('Authorization ヘッダー', 'Authorization header'), ok: true, detail: t('Bearer トークンあり', 'Bearer token present') });
+  checks.push({ name: t('Authorization ヘッダー', 'Authorization header'), ok: true, detail: t(`${scheme} トークンあり`, `${scheme} token present`) });
 
   if (opts.mode === 'introspect') {
     const r = await tracedFetch({
@@ -181,6 +187,9 @@ export async function validateAccessToken(
       return { ok: false, status: 401, error: 'invalid_token', errorDescription: 'Token is not active', checks };
     }
     checks.push({ name: t('イントロスペクション', 'introspection'), ok: true, detail: `active: true (client_id=${String(body.client_id)})` });
+    if (body.token_type === 'DPoP' || body.typ === 'DPoP' || (body.cnf as { jkt?: string } | undefined)?.jkt) {
+      return { ok: false, status: 401, error: 'invalid_token', errorDescription: 'DPoP token cannot be used as Bearer', checks };
+    }
     const role = roleCheck(body, opts.audience, opts.role);
     checks.push(role);
     if (!role.ok) return { ok: false, status: 403, error: 'insufficient_scope', errorDescription: `role ${opts.role} required`, checks, claims: body };
@@ -213,16 +222,13 @@ export async function validateAccessToken(
   checks.push({ name: 'exp', ok: exp > now, detail: exp > now ? t(`あと ${exp - now} 秒有効`, `valid for ${exp - now} more seconds`) : t(`${now - exp} 秒前に期限切れ`, `expired ${now - exp} seconds ago`) });
   if (exp <= now) return { ok: false, status: 401, error: 'invalid_token', errorDescription: 'Token expired', checks, claims };
 
-  const typOk = claims.typ === 'Bearer';
+  const typOk = claims.typ === scheme && (scheme === 'DPoP' || !(claims.cnf as { jkt?: string } | undefined)?.jkt);
   checks.push({
     name: 'typ',
     ok: typOk,
     detail: typOk
-      ? t('Bearer (アクセストークン)', 'Bearer (access token)')
-      : t(
-          `typ=${String(claims.typ)}。アクセストークンではない (ID トークンやリフレッシュトークンを API に送っている)`,
-          `typ=${String(claims.typ)}: not an access token (an ID token or refresh token was sent to the API)`,
-        ),
+      ? t(`${scheme} (アクセストークン)`, `${scheme} (access token)`)
+      : t(`typ=${String(claims.typ)}。${scheme} として使用できません`, `typ=${String(claims.typ)}: cannot be used as ${scheme}`),
   });
   if (!typOk) return { ok: false, status: 401, error: 'invalid_token', errorDescription: 'Not an access token', checks, claims };
 
@@ -237,6 +243,10 @@ export async function validateAccessToken(
   });
   if (!audOk) return { ok: false, status: 401, error: 'invalid_token', errorDescription: `Audience ${opts.audience} required`, checks, claims };
 
+  if (opts.mode === 'dpop') {
+    const failure = await verifyProof(opts.request, token, claims.cnf, checks);
+    if (failure) return failure;
+  }
   const role = roleCheck(claims, opts.audience, opts.role);
   checks.push(role);
   if (!role.ok) return { ok: false, status: 403, error: 'insufficient_scope', errorDescription: `role ${opts.role} required`, checks, claims };

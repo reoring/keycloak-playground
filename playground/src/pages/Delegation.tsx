@@ -86,7 +86,7 @@ const PRESETS: Array<{ id: PresetId; title: Text; ok: boolean; explain: { ja: Re
 /** ウォレットから条件に合う最新のアクセストークン */
 function latestAccess(tokens: WalletToken[], clientId: string, pred?: (t: WalletToken) => boolean): WalletToken | undefined {
   return tokens
-    .filter((t) => t.clientId === clientId && t.kind === 'access_token' && (!pred || pred(t)))
+    .filter((t) => t.clientId === clientId && t.kind === 'access_token' && t.via !== 'DPoP' && (!pred || pred(t)))
     .reverse()[0];
 }
 

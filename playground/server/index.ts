@@ -110,6 +110,8 @@ async function route(req: IncomingMessage, res: ServerResponse) {
     case 'GET /api/config':
       return sendJson(res, 200, {
         keycloakUrl: config.keycloakPublicUrl,
+        // DPoP htu is checked against the URL received on the backchannel.
+        keycloakBackchannel: config.keycloakInternalUrl,
         realm: config.realm,
         issuer,
         playgroundUrl: config.playgroundUrl,

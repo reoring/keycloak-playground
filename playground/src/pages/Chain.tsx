@@ -29,7 +29,7 @@ const PRESETS: Array<{ id: string; title: Text; strategy: Strategy; scope: strin
 
 function latestSpaOrdersToken(tokens: WalletToken[]): WalletToken | undefined {
   return tokens
-    .filter((t) => t.clientId === 'spa')
+    .filter((t) => t.clientId === 'spa' && t.via !== 'DPoP')
     .reverse()
     .find((t) => t.kind === 'access_token' && audOf(decodeJwt(t.raw)?.payload).includes('orders-api'));
 }

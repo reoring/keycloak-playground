@@ -99,7 +99,7 @@ export const wallet = {
 /** JWT の typ クレームから種類を決める (トークン交換では access_token フィールドに ID トークンが入ることがある) */
 export function kindOf(raw: string, field?: string): TokenKind {
   const typ = decodeJwt(raw)?.payload.typ;
-  if (typ === 'Bearer') return 'access_token';
+  if (typ === 'Bearer' || typ === 'DPoP') return 'access_token';
   if (typ === 'ID') return 'id_token';
   if (typ === 'Refresh' || typ === 'Offline') return 'refresh_token';
   if (typ === 'Logout') return 'logout_token';

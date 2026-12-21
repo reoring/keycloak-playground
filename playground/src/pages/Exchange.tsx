@@ -173,7 +173,7 @@ const PRESETS: Preset[] = [
 ];
 
 function findSubject(tokens: WalletToken[], need: Need): WalletToken | undefined {
-  const fromSpa = tokens.filter((tok) => tok.clientId === 'spa').reverse();
+  const fromSpa = tokens.filter((tok) => tok.clientId === 'spa' && tok.via !== 'DPoP').reverse();
   if (need === 'spa-id') return fromSpa.find((tok) => tok.kind === 'id_token');
   return fromSpa.find((tok) => {
     if (tok.kind !== 'access_token') return false;

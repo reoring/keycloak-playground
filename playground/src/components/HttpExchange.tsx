@@ -19,6 +19,7 @@ export function rawHttp(b: BuiltRequest): string {
 export function HttpExchange({
   spec,
   runId,
+  prepare,
   onResponse,
   sendLabel,
   disabled,
@@ -26,6 +27,8 @@ export function HttpExchange({
 }: {
   spec: RequestSpec;
   runId?: string;
+  /** Refresh short-lived request material after editing, immediately before sending. */
+  prepare?: (request: RequestSpec) => Promise<RequestSpec>;
   onResponse?: (entry: TraceEntry, json: Record<string, unknown> | undefined) => void;
   sendLabel?: string;
   disabled?: boolean;
@@ -62,7 +65,7 @@ export function HttpExchange({
     setSending(true);
     setError(null);
     try {
-      const e = await send(current, runId);
+      const e = await send(prepare ? await prepare(current) : current, runId);
       setEntry(e);
       onResponse?.(e, responseJson(e));
     } catch (err) {

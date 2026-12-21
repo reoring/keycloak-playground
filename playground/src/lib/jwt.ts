@@ -40,6 +40,7 @@ export function audOf(payload: Record<string, unknown> | undefined): string[] {
 /** Keycloak の typ クレーム → 表示名 */
 export const TYP_LABEL: Record<string, Text> = {
   Bearer: { ja: 'アクセストークン', en: 'Access token' },
+  DPoP: { ja: 'DPoP アクセストークン', en: 'DPoP access token' },
   ID: { ja: 'ID トークン', en: 'ID token' },
   Refresh: { ja: 'リフレッシュトークン', en: 'Refresh token' },
   Offline: { ja: 'オフライントークン', en: 'Offline token' },
@@ -96,8 +97,8 @@ export const CLAIM_INFO: Record<string, Text> = {
     en: 'Token ID. Keycloak 26 prefixes it with the session type and grant (e.g. onrtac:… / trrtcc:…)',
   },
   typ: {
-    ja: 'Keycloak 独自のトークン種別。Bearer=アクセストークン / ID / Refresh / Offline / Logout',
-    en: 'Keycloak-specific token type: Bearer = access token / ID / Refresh / Offline / Logout',
+    ja: 'Keycloak 独自のトークン種別。Bearer または DPoP = アクセストークン / ID / Refresh / Offline / Logout',
+    en: 'Keycloak-specific token type: Bearer or DPoP = access token / ID / Refresh / Offline / Logout',
   },
   sid: {
     ja: 'ユーザーセッション ID。セッション画面の ID と一致する。ログアウトするとこのセッションが消える',
@@ -105,8 +106,8 @@ export const CLAIM_INFO: Record<string, Text> = {
   },
   session_state: { ja: 'ユーザーセッション ID (旧来のクレーム名)', en: 'User session ID (legacy claim name)' },
   nonce: {
-    ja: '認可リクエストで送った nonce がそのまま返る。ID トークンのリプレイ防止にクライアントが照合する',
-    en: 'The nonce sent in the authorization request, echoed back. The client compares it to prevent ID token replay',
+    ja: 'ID トークンでは認可リクエストの値と照合する。DPoP 証明では送信先から受け取った DPoP-Nonce を入れる',
+    en: 'In an ID token, compare with the authorization request. In a DPoP proof, echo the DPoP-Nonce from this server',
   },
   at_hash: {
     ja: 'アクセストークンのハッシュ。ID トークンと一緒に返ったアクセストークンが改ざんされていないか確認できる',
@@ -150,6 +151,9 @@ export const CLAIM_INFO: Record<string, Text> = {
   },
   events: { ja: 'バックチャネルログアウトのイベント', en: 'Back-channel logout event' },
   cnf: { ja: 'sender-constrained トークン (DPoP / mTLS) の鍵の情報', en: 'Key confirmation for sender-constrained tokens (DPoP / mTLS)' },
+  htm: { ja: '証明を使う HTTP メソッド', en: 'HTTP method covered by the proof' },
+  htu: { ja: 'クエリとフラグメントを除いた送信先 URI', en: 'Target URI without query or fragment' },
+  ath: { ja: 'アクセストークンの SHA-256 を base64url 化した値', en: 'Base64url-encoded SHA-256 of the access token' },
   'not-before-policy': {
     ja: 'この時刻より前に発行されたトークンは無効 (管理者の "Push / Revocation")',
     en: 'Tokens issued before this time are invalid (admin "Push / Revocation")',
@@ -157,6 +161,7 @@ export const CLAIM_INFO: Record<string, Text> = {
 };
 
 export const HEADER_INFO: Record<string, Text> = {
+  jwk: { ja: 'DPoP 証明の署名を検証する公開鍵。秘密鍵は含めない', en: 'Public key for verifying the DPoP proof. Never include private key material' },
   alg: { ja: '署名アルゴリズム (RS256 = RSA + SHA-256)', en: 'Signature algorithm (RS256 = RSA + SHA-256)' },
   kid: {
     ja: '署名鍵の ID。JWKS (certs エンドポイント) の同じ kid の公開鍵で検証する',

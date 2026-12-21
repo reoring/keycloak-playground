@@ -57,7 +57,7 @@ const REFRESH_ERRORS: Record<string, Text> = {
 };
 
 function latestRefresh(tokens: WalletToken[]): WalletToken | undefined {
-  return tokens.filter((tok) => tok.kind === 'refresh_token').at(-1);
+  return tokens.filter((tok) => tok.kind === 'refresh_token' && tok.via !== 'DPoP').at(-1);
 }
 
 export function Refresh() {
@@ -162,7 +162,7 @@ export function Refresh() {
           </div>
         )}
         {!latestRefresh(tokens) && (
-          <Callout kind="info" title={t('ウォレットにリフレッシュトークンがありません', 'No refresh token in the wallet')}>
+          <Callout kind="info" title={t('通常のリフレッシュには DPoP 以外のトークンが必要です', 'For a regular refresh, get a token without DPoP')}>
             <QuickLogin flow="refresh-login" returnTo={RETURN_TO} clientId="spa" scope="openid orders" label={t('spa でログイン', 'Log in with spa')} onTokens={(saved) => setRt(saved.find((tok) => tok.kind === 'refresh_token')?.raw ?? '')} />
           </Callout>
         )}

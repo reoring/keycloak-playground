@@ -1,12 +1,13 @@
 export type AppConfig = {
   keycloakUrl: string;
+  keycloakBackchannel: string;
   realm: string;
   issuer: string;
   playgroundUrl: string;
 };
 
 /** /api/config の値。描画前に loadConfig() で埋める */
-export const config: AppConfig = { keycloakUrl: '', realm: '', issuer: '', playgroundUrl: '' };
+export const config: AppConfig = { keycloakUrl: '', keycloakBackchannel: '', realm: '', issuer: '', playgroundUrl: '' };
 
 export async function loadConfig(): Promise<void> {
   const res = await fetch('/api/config');
