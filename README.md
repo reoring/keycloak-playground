@@ -2,6 +2,10 @@
 
 English | [日本語](README.ja.md)
 
+[Try DPoP in your browser](https://reoring.github.io/keycloak-playground/) · [Download the local playground](https://github.com/reoring/keycloak-playground/releases/latest)
+
+The online demo signs and verifies proofs in your browser using a disposable key and a sample token. It sends no API requests. For real Keycloak flows, extract the release archive and run the command below from the extracted directory.
+
 A docker compose environment for learning how Keycloak 26.8 behaves by sending real OIDC / OAuth 2.0 / token exchange (STS, RFC 8693) requests.
 
 - **Keycloak** (http://localhost:8080) — inspect and change settings in the admin console. The learning realm `playground` is imported at startup

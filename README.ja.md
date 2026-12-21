@@ -2,6 +2,10 @@
 
 [English](README.md) | 日本語
 
+[ブラウザで DPoP を試す](https://reoring.github.io/keycloak-playground/) ・ [ローカル実行版をダウンロード](https://github.com/reoring/keycloak-playground/releases/latest)
+
+オンラインデモは一時鍵とサンプルトークンを使い、ブラウザ内だけで証明を生成・検証します。API への送信はありません。Keycloak に実際に接続するには、配布版を展開し、展開先で以下のコマンドを実行してください。
+
 Keycloak 26.8 を docker compose で起動し、OIDC / OAuth 2.0 / トークン交換 (STS, RFC 8693) のリクエストを実際に送りながら挙動を確かめるための環境です。
 
 - **Keycloak** (http://localhost:8080) — 管理コンソールで設定を見たり変えたりできる。学習用レルム `playground` を起動時に取り込む
