@@ -90,6 +90,18 @@ Buttons such as "Log in with Keycloak →" or "🔑 Log in with spa" send the br
 3. **Microservice chain**: send GET /orders with "exchange" and with "forward" and compare them in the sequence diagram
 4. **Keycloak events / Sessions**: see how Keycloak recorded what you just did (LOGIN, CODE_TO_TOKEN, TOKEN_EXCHANGE, client sessions)
 
+### Bind a token to a key with DPoP
+
+Open [DPoP (key binding)](http://localhost:3000/oauth/dpop) and sign in as `alice` / `alice`. Use **Get tokens** to exchange the PKCE code with a browser-signed ES256 proof. Compare the public key thumbprint with `cnf.jkt`, then call Keycloak UserInfo with a valid proof and with a different key. Inspect `htm`, `htu`, `iat`, `jti` and `ath` in the signed claims.
+
+The playground’s **orders-api**, not Keycloak, requires a nonce in this exercise. Choose **Get orders**, find `DPoP-Nonce` on the `401 use_dpop_nonce` response and **Retry with nonce** within 60 seconds. The second proof has a new `jti`. The API checks the proof, the access token and `order.read`. Its nonce and replay caches are in memory for this single server.
+
+Try refreshing with a different key, then the original one. Tokens are saved in the wallet for inspection; the non-exportable private key lives only on this page. If you leave or reload, sign in again. No realm changes are needed. With Compose, `htu` for Keycloak uses the backchannel host `keycloak:8080` shown in the trace.
+
+![DPoP proof and key binding](docs/screenshots/dpop.en.webp)
+
+Based on [ISSOH’s DPoP walkthrough (Japanese)](https://www.issoh.co.jp/tech/details/21131/) and [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449.html).
+
 ### Tips
 
 - Steps that need a token pick a matching one from the wallet automatically. If there is none, a login button appears
@@ -118,6 +130,7 @@ Buttons such as "Log in with Keycloak →" or "🔑 Log in with spa" send the br
 | About this playground | Connection info (URLs and logins), users and clients, a suggested order |
 | Clients | What a client is (public / confidential, client authentication, allowed flows, redirect URIs, PKCE, consent, client scopes). See every client's settings, switch them through the Admin REST API, and send real requests to see how a disallowed grant or an unregistered redirect_uri gets rejected |
 | Authorization code + PKCE | Generating state / nonce / code_verifier, editing the authorization request, PAR, validating the authorization response, exchanging the code for tokens, making it fail by reusing the code or tampering with the verifier |
+| DPoP (key binding) | ES256 proofs, `cnf.jkt`, UserInfo, an orders API nonce challenge and key-bound refresh |
 | Refresh tokens | Getting new tokens, reuse detection with Revoke Refresh Token on, offline tokens |
 | UserInfo / introspection / revocation | Whether the `openid` scope is required, only clients in aud can introspect, how revocation takes effect |
 | Scopes and claims | How each scope changes the token, via the admin API's Evaluate (no login needed) |

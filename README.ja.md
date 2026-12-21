@@ -90,6 +90,18 @@ Keycloak は開発モード (`start-dev`) でコンテナ内の H2 を使うの�
 3. **マイクロサービス連鎖**: 「交換する」と「そのまま転送」を切り替えて GET /orders を送り、シーケンス図で違いを見る
 4. **Keycloak イベント / セッション**: いまの操作が Keycloak 側でどう記録されたか (LOGIN、CODE_TO_TOKEN、TOKEN_EXCHANGE、クライアントセッション) を見る
 
+### DPoP でトークンを鍵に結び付ける
+
+[DPoP (鍵に結び付ける)](http://localhost:3000/oauth/dpop) を開き、`alice` / `alice` でログインします。「トークンを取得」で、ブラウザで署名した ES256 の証明を添えて PKCE の認可コードを交換します。公開鍵の指紋と `cnf.jkt` を比べ、正しい証明と別の鍵の証明で Keycloak の UserInfo を呼んでみてください。証明を開くと `htm`、`htu`、`iat`、`jti`、`ath` を確認できます。
+
+ここで nonce を要求するのは Keycloak ではなく playground の **orders-api** です。「注文を取得」で `401 use_dpop_nonce` の `DPoP-Nonce` を確認し、60 秒以内に「nonce 付きで再送」を押します。2 回目の証明では `jti` も変わります。API は証明とアクセストークンに加え、`order.read` を確認します。nonce と使用済み ID はこのサーバーのメモリにだけ保持します。
+
+最後に別の鍵と元の鍵でトークンの更新を試します。ウォレットに残るのは確認用のトークンだけです。取り出し不可の秘密鍵はこのページを離れると失われるため、再読み込み後は再度ログインしてください。レルムの設定変更は不要です。Compose では Keycloak 用の `htu` に、トレースに表示される中継先 `keycloak:8080` が入ります。
+
+![DPoP 証明と鍵の照合](docs/screenshots/dpop.ja.webp)
+
+参考：[一創「DPoPとは？RFC 9449の証明JWTの作り方と検証手順をPythonで実装」](https://www.issoh.co.jp/tech/details/21131/)・[RFC 9449](https://www.rfc-editor.org/rfc/rfc9449.html)
+
 ### 操作のコツ
 
 - トークンが必要なステップでは、ウォレットにあるトークンが自動で選ばれます。合うトークンがなければログインボタンが表示されます
@@ -118,6 +130,7 @@ Keycloak は開発モード (`start-dev`) でコンテナ内の H2 を使うの�
 | この playground について | 接続情報 (各画面の URL とログイン)、ユーザー・クライアントの一覧、おすすめの順番 |
 | クライアント (Client) | クライアントとは何か (public / confidential、クライアント認証、許可するフロー、redirect URI、PKCE、同意、クライアントスコープ)。全クライアントの設定を一覧し、Admin REST API で設定を切り替えて、許可されていないグラントや未登録の redirect_uri がどう拒否されるかを実際のリクエストで確かめる |
 | 認可コードフロー + PKCE | state / nonce / code_verifier の生成、認可リクエストの編集、PAR、認可レスポンスの検証、コード→トークン交換、コードの再利用や verifier 改ざんで失敗させる |
+| DPoP (鍵に結び付ける) | ES256 の証明、`cnf.jkt`、UserInfo、注文 API の nonce 要求、鍵に結び付いたリフレッシュ |
 | リフレッシュトークン | 新しいトークンの取得、Revoke Refresh Token をオンにしたときの再利用検知、オフライントークン |
 | UserInfo / イントロスペクション / 失効 | `openid` スコープの要否、イントロスペクションできるのは aud に含まれるクライアントだけ、失効の効き方 |
 | スコープとクレーム | 管理 API の Evaluate でスコープごとにトークンの中身がどう変わるか (ログイン不要) |
